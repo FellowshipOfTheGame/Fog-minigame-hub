@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Minigames/Silhuetas/Silhuetas.unity
     guid: cc4c0427606aa5143aa6edbbfcf78c6a
+  - enabled: 1
+    path: Assets/Minigames/ChuvaDePalavras/ChuvaDePalavras.unity
+    guid: 97725ae8b50fd304894fe19148b5fd17
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

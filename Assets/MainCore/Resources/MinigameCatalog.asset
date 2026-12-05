@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: MinigameCatalog
   m_EditorClassIdentifier: Assembly-CSharp::FogHub.MinigameCatalog
   minigames:
+  - {fileID: 11400000, guid: 1adcc5ac87caf1345ba47493d47ec307, type: 2}
   - {fileID: 11400000, guid: dc59e1c06c23e9f45a32345cf23f8420, type: 2}
   - {fileID: 11400000, guid: a268300115d023c4497c81ffa8b93b0f, type: 2}
   - {fileID: 11400000, guid: 3561f09b317de0147abdd3e016938130, type: 2}
