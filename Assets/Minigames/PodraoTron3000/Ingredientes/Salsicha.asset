@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28f2de05966f8c047bf26e3805610050, type: 3}
+  m_Name: Salsicha
+  m_EditorClassIdentifier: Assembly-CSharp::FogHub.Minigames.PodraoTron3000.IngredientData
+  id: 1
+  displayName: Salsiicha
+  sprite: {fileID: 21300000, guid: 06052c8c2dede4e458d093777f53d5fb, type: 3}
+  layer: 10
+  isBase: 0
+  allowDuplicates: 0

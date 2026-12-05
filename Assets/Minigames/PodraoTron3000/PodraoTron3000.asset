@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bef906dd29db8841b7814144132f816, type: 3}
+  m_Name: PodraoTron3000
+  m_EditorClassIdentifier: Assembly-CSharp::FogHub.MinigameInfo
+  displayName: "Podr\xE3oTron3000"
+  author: Rodrigo
+  instruction: "Fa\xE7a o melhor dog de todos!"
+  controls: 
+  thumbnail: {fileID: 0}
+  scene:
+    guid: c57b28d829c0b944e8a5d09a2f3e3734
+    path: Assets/Minigames/PodraoTron3000/PodraoTron3000.unity
+  duration: 6
+  durationAtMaxLevel: 3
+  winOnTimeout: 0
+  availableInHub: 1

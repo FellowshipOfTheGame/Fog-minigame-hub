@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -11,7 +11,7 @@ TagManager:
   - 
   - Water
   - UI
-  - 
+  - Tray
   - 
   - 
   - 
@@ -38,6 +38,21 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 2142689675
+    locked: 0
+  - name: Esteira
+    uniqueID: 2908968891
+    locked: 0
+  - name: BandejaItems
+    uniqueID: 4194400003
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: ItemsPegar
+    uniqueID: 767753681
+    locked: 0
+  m_RenderingLayers:
+  - Default
+  m_MigratedRenderPipelines: []
