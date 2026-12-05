@@ -1420,8 +1420,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FogHub.Minigames.PodraoTron3000.PodraoTron3000Minigame
   extrasFacil: 1
   extrasDificil: 4
-  bandejaDurationFacil: 7
-  bandejaDurationDificil: 5
+  bandejaDurationFacil: 8
+  bandejaDurationDificil: 6
   obrigatorios:
   - {fileID: 11400000, guid: a672b951955cfba43bf281e9c782429c, type: 2}
   carnes:
