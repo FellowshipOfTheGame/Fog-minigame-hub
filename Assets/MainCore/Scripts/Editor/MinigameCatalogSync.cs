@@ -118,7 +118,13 @@ namespace FogHub.EditorTools
 
             bool changed = current.Length != wanted.Count ||
                            current.Where((s, i) => s.path != wanted[i].path || s.enabled != wanted[i].enabled).Any();
-            if (changed) EditorBuildSettings.scenes = wanted.ToArray();
+            if (!changed) return;
+
+            EditorBuildSettings.scenes = wanted.ToArray();
+            // Sem isto a lista nova fica só na memória do editor e o
+            // ProjectSettings/EditorBuildSettings.asset só é gravado quando o Unity salva o
+            // projeto: quem resolve um merge e dá Play acabaria commitando a lista antiga.
+            AssetDatabase.SaveAssets();
         }
     }
 
