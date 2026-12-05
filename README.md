@@ -4,10 +4,23 @@ Hub de minigames do FoG!
 Coleção de microgames no estilo WarioWare: cada membro do grupo faz o seu minigame
 (poucos segundos, uma ordem curta tipo **"Desvie!"**) e o hub junta todos.
 
-- **Maratona**: o jogador escolhe quantos minigames quer jogar. Eles são sorteados,
-  ficam mais rápidos a cada 3 rodadas e o jogador tem 4 vidas.
-- **Escolher minigame**: joga um minigame específico, repetindo e acelerando até
-  acabarem as vidas (o recorde fica salvo).
+- **Maratona** (a gameplay normal): o jogador escolhe quantos minigames quer jogar.
+  Eles são sorteados e **ficam mais difíceis com o tempo**: a cada 3 rodadas o nível
+  sobe (1 → 5) e aparece "NÍVEL 2!". O jogador tem 4 vidas.
+  **Um minigame só se repete depois de 3 outros** (quando houver pelo menos 4 minigames).
+- **Escolher minigame**: joga um minigame específico, repetindo e ficando mais difícil
+  até acabarem as vidas (o recorde fica salvo).
+
+### Como a dificuldade sobe
+
+| A cada nível... | Quem faz |
+|---|---|
+| O jogo fica mais rápido (`Time.timeScale` de 1x no nível 1 até 1.5x no nível 5) | o hub, sozinho |
+| O jogador tem menos tempo (de **Duration** até **Duration At Max Level**, no `.asset` do minigame) | o hub, sozinho |
+| Obstáculos mais rápidos, mais inimigos, alvos menores... | **cada minigame**, usando `Difficulty`, `ByDifficulty()` e `Level` |
+
+As regras (vidas, nível máximo, rodadas por nível, velocidade máxima, intervalo
+mínimo entre repetições) ficam em `Assets/MainCore/Resources/MinigameCatalog.asset`.
 
 Unity **6000.6.12f1**, URP 2D, Input System (o `Input` antigo está desligado).
 
@@ -24,9 +37,12 @@ Unity **6000.6.12f1**, URP 2D, Input System (o `Input` antigo está desligado).
    | `SeuJogoMinigame.cs` | seu script, já colocado no objeto `Minigame` da cena |
    | `SeuJogo.asset` | a "ficha" do jogo: nome, instrução, duração, thumbnail... |
 3. Programe o jogo no `SeuJogoMinigame.cs` e chame **`Win()`** ou **`Lose()`**.
-4. Aperte **Play na sua cena** para testar: o jogo roda em *modo teste*, repetindo
-   e acelerando sozinho. Não precisa passar pelo menu.
-5. Pronto: ao dar Play no `MainMenu`, seu jogo já aparece na maratona e na seleção.
+4. **Faça o jogo ficar mais difícil** com `ByDifficulty(fácil, difícil)` e/ou `Level`
+   (veja [Dificuldade](#dificuldade-obrigatório) abaixo).
+5. Aperte **Play na sua cena** para testar: o jogo roda em *modo teste* e o nível sobe
+   a cada rodada (1, 2, 3, 4, 5, 1...), mostrando no canto da tela o nível, a
+   velocidade e o tempo. Não precisa passar pelo menu.
+6. Pronto: ao dar Play no `MainMenu`, seu jogo já aparece na maratona e na seleção.
 
 Veja `Assets/Minigames/ExemploBalao` (jogo de objetivo) e
 `Assets/Minigames/ExemploDesvie` (jogo de sobrevivência) como referência.
@@ -42,16 +58,26 @@ namespace FogHub.Minigames.PegueAMoeda
 {
     public class PegueAMoedaMinigame : Minigame
     {
+        [SerializeField] Transform moeda;
+
+        [Header("Dificuldade: valor no nível 1 → valor no nível máximo")]
+        [SerializeField] float velocidadeFacil = 2f;
+        [SerializeField] float velocidadeDificil = 6f;
+
+        float velocidade;
+
         protected override void OnMinigameStart()
         {
             // O jogo começou (a instrução acabou de sumir).
-            // Use Level (1, 2, 3...) para deixar mais difícil.
+            velocidade = ByDifficulty(velocidadeFacil, velocidadeDificil);
+            if (Level >= 3) moeda.localScale *= 0.6f; // a partir do nível 3, moeda menor
         }
 
         void Update()
         {
             if (!IsPlaying) return;
 
+            moeda.position += Vector3.right * (velocidade * Time.deltaTime);
             if (Keyboard.current.spaceKey.wasPressedThisFrame)
                 Win();
         }
@@ -72,9 +98,28 @@ namespace FogHub.Minigames.PegueAMoeda
 | `OnMinigameStart()` | Sobrescreva: chamado quando o jogo começa de verdade. |
 | `OnMinigameEnd(bool won)` | Sobrescreva: chamado quando o jogo termina. |
 | `IsPlaying` | `true` enquanto o jogo está valendo. Use no `Update`. |
-| `Level` | 1, 2, 3... Sobe durante a partida. Use para aumentar a dificuldade. |
+| `Difficulty` | De `0` (nível 1, fácil) a `1` (nível máximo, difícil). |
+| `ByDifficulty(fácil, difícil)` | Valor entre os dois conforme a dificuldade. Ex.: `ByDifficulty(3f, 8f)` → 3 no nível 1, 8 no nível máximo. |
+| `Level` / `MaxLevel` | Nível atual (1 a 5). Bom para mudanças em degraus: `if (Level >= 3) ...` |
 | `Speed` | Velocidade atual (o hub já aplica em `Time.timeScale`). |
-| `TimeLeft` / `TimeLimit` | Tempo restante / total, em segundos. |
+| `TimeLeft` / `TimeLimit` | Tempo restante / total da rodada, em segundos reais. |
+
+### Dificuldade (obrigatório)
+
+Todo minigame precisa ficar mais difícil conforme o nível sobe. O hub já acelera o
+jogo e diminui o tempo, mas o jogo em si também tem que mudar:
+
+- **Valores contínuos** (velocidade, intervalo entre inimigos, tamanho do alvo):
+  `velocidade = ByDifficulty(3f, 8f);`
+- **Quantidades**: `int inimigos = Mathf.RoundToInt(ByDifficulty(1, 5));`
+- **Mudanças em degraus** (mecânica nova): `if (Level >= 3) { /* o alvo começa a se mexer */ }`
+- **Tempo**: ajuste **Duration** (nível 1) e **Duration At Max Level** no `.asset`.
+  Em jogos de sobrevivência ("Desvie!") deixe os dois iguais, porque sobreviver por
+  menos tempo deixaria o jogo *mais fácil*.
+
+Leia esses valores no `OnMinigameStart()` ou no `Start()` (no `Awake()` o nível ainda
+pode estar desatualizado). Os exemplos `ExemploBalao` e `ExemploDesvie` mostram os três jeitos.
+Dica: deixe os valores "fácil/difícil" como `[SerializeField]` para ajustar no Inspector.
 
 ### E quando o tempo acaba?
 
@@ -91,8 +136,9 @@ Transição (tela "3 / 10")  →  Cena carrega, jogo CONGELADO (Time.timeScale =
 ```
 
 Como a velocidade usa `Time.timeScale`, **use `Time.deltaTime`** nos movimentos e
-timers que o seu jogo acelera junto. O `Awake`/`Start` dos seus scripts rodam
-normalmente quando a cena carrega (antes do `OnMinigameStart`).
+timers para que o seu jogo acelere junto. A barra de tempo conta em segundos reais.
+O `Awake`/`Start` dos seus scripts rodam normalmente quando a cena carrega (antes
+do `OnMinigameStart`). As transições também ficam mais curtas nos níveis altos.
 
 ---
 
@@ -141,8 +187,13 @@ Assets/
   Profile, com o `MainMenu` em primeiro. Dá para forçar em **FoG > Atualizar catálogo de minigames**.
 - **Conflito de merge** no `MinigameCatalog.asset` ou no `ProjectSettings/EditorBuildSettings.asset`?
   Aceite qualquer um dos lados e aperte Play: a lista é refeita do zero.
-- **Regras do jogo** (vidas, quantas rodadas até acelerar, velocidade máxima, tempo das
-  transições, nível inicial do modo teste) ficam no `MinigameCatalog.asset`.
+- **Regras do jogo** ficam no `MinigameCatalog.asset`: vidas, intervalo mínimo entre
+  repetições (`Min Games Between Repeats`), nível máximo, rodadas por nível, velocidade
+  máxima, tempo das transições e o nível do modo teste (`Test Level`: 0 = sobe a cada
+  rodada; 1 a 5 = fixo, útil para ajustar um nível específico).
+- **Sorteio da maratona**: entre os minigames que não apareceram nas últimas 3 rodadas,
+  sorteia um dos menos jogados até ali. Com menos de 4 minigames disponíveis a regra
+  não tem como ser cumprida: o intervalo vira o maior possível e aparece um aviso no Console.
 - **Visual do HUD** (tela de transição, "BOA!", barra de tempo) está no prefab
   `MinigameRunner`; o do menu, na cena `MainMenu`. Pode mudar à vontade, só mantenha
   as referências dos componentes preenchidas.

@@ -156,7 +156,7 @@ namespace FogHub.UI
                 resultTitle.text = result.minigame.displayName;
                 resultBody.text =
                     $"Vitórias: {result.wins}\n" +
-                    $"Nível alcançado: {result.reachedLevel}\n" +
+                    $"Nível alcançado: {result.reachedLevel} de {MinigameCatalog.Instance.maxLevel}\n" +
                     (result.newRecord ? "<color=#FFD54A>NOVO RECORDE!</color>" : $"Recorde: {result.minigame.BestScore}");
             }
             else
@@ -165,7 +165,7 @@ namespace FogHub.UI
                 resultBody.text =
                     $"Você venceu {result.wins} de {result.played} minigames\n" +
                     (result.outOfLives ? $"As vidas acabaram no {result.played}º de {result.planned}\n" : "") +
-                    $"Nível alcançado: {result.reachedLevel}";
+                    $"Nível alcançado: {result.reachedLevel} de {MinigameCatalog.Instance.maxLevel}";
             }
             ShowPanel(resultsPanel, playAgainButton);
         }

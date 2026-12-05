@@ -10,26 +10,40 @@ namespace FogHub.Minigames.#ID#
     /// Como funciona:
     ///  - Chame Win() quando o jogador vencer e Lose() quando ele perder.
     ///  - Se o tempo acabar antes, vale a opção "Win On Timeout" do arquivo #ID#.asset.
-    ///  - IsPlaying diz se o jogo está valendo. Level (1, 2, 3...) sobe na maratona: use para dificultar.
-    ///  - A velocidade (Time.timeScale) já aumenta sozinha. Use Time.deltaTime nos movimentos.
-    ///  - Dê Play nesta cena para testar: o minigame se repete e vai acelerando.
+    ///  - IsPlaying diz se o jogo está valendo. Use Time.deltaTime nos movimentos.
+    ///  - Dê Play nesta cena para testar: a cada rodada o nível sobe (1, 2, 3...) para você ver todas as dificuldades.
+    ///
+    /// Dificuldade (o jogo PRECISA ficar mais difícil com o nível):
+    ///  - ByDifficulty(fácil, difícil) devolve um valor entre os dois conforme o nível. Ex.: velocidade, quantidade.
+    ///  - Level (1 até MaxLevel) serve para mudanças em degraus. Ex.: if (Level >= 3) { mais um inimigo }.
+    ///  - O hub já diminui o tempo (Duration At Max Level no #ID#.asset) e acelera o jogo (Time.timeScale).
     /// </summary>
     public class #ID#Minigame : Minigame
     {
+        [Header("Dificuldade: valor no nível 1 → valor no nível máximo")]
+        [SerializeField] int apertosFacil = 3;
+        [SerializeField] int apertosDificil = 10;
+
+        int apertosQueFaltam;
+
         // Chamado quando o jogo começa (logo depois da instrução sumir da tela).
         protected override void OnMinigameStart()
         {
+            apertosQueFaltam = Mathf.RoundToInt(ByDifficulty(apertosFacil, apertosDificil));
         }
 
         void Update()
         {
             if (!IsPlaying) return;
 
-            // EXEMPLO: apague isto e escreva o seu jogo :)
-            // Aperte espaço para vencer.
+            // EXEMPLO: aperte espaço várias vezes (mais vezes nos níveis altos).
+            // Apague isto e escreva o seu jogo :)
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-                Win();
+            {
+                apertosQueFaltam--;
+                if (apertosQueFaltam <= 0) Win();
+            }
         }
 
         // Chamado quando o jogo termina (vitória, derrota ou fim do tempo).

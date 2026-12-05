@@ -17,10 +17,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a268300115d023c4497c81ffa8b93b0f, type: 2}
   lives: 4
   defaultMarathonLength: 10
+  minGamesBetweenRepeats: 3
+  maxLevel: 5
   roundsPerLevel: 3
-  speedPerLevel: 0.15
-  maxSpeed: 2
+  maxSpeed: 1.5
   transitionDuration: 1.5
   instructionDuration: 1
   resultDuration: 1
-  testStartLevel: 1
+  testLevel: 0

@@ -30,9 +30,14 @@ namespace FogHub
         [Tooltip("Cena do minigame.")]
         public SceneReference scene = new SceneReference();
 
-        [Tooltip("Duração do minigame em segundos (no nível 1; fica mais curto quando o jogo acelera).")]
-        [Range(2f, 15f)]
+        [Tooltip("Segundos que o jogador tem no nível 1 (mais fácil).")]
+        [Range(1.5f, 15f)]
         public float duration = 5f;
+
+        [Tooltip("Segundos que o jogador tem no nível máximo. Menos tempo = mais difícil. " +
+                 "Em jogos de sobrevivência, deixe igual à duração (sobreviver menos tempo é mais fácil).")]
+        [Range(1.5f, 15f)]
+        public float durationAtMaxLevel = 3.5f;
 
         [Tooltip("Marque se o jogador vence quando o tempo acaba (jogos de sobrevivência, ex.: \"Desvie!\"). " +
                  "Desmarcado: o tempo acabar é derrota (jogos de objetivo, ex.: \"Acerte!\").")]
@@ -46,6 +51,9 @@ namespace FogHub
         public string Id => name;
 
         public bool IsPlayable => availableInHub && scene != null && scene.IsSet;
+
+        /// <summary>Duração da rodada para uma dificuldade entre 0 (nível 1) e 1 (nível máximo).</summary>
+        public float DurationFor(float difficulty) => Mathf.Lerp(duration, durationAtMaxLevel, difficulty);
 
         /// <summary>Recorde de vitórias no modo "minigame único" (salvo no PlayerPrefs).</summary>
         public int BestScore

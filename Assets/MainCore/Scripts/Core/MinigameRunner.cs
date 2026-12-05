@@ -11,7 +11,7 @@ namespace FogHub
     {
         /// <summary>Sequência de N minigames aleatórios (estilo WarioWare).</summary>
         Marathon,
-        /// <summary>Um minigame escolhido, repetido e acelerando até acabarem as vidas.</summary>
+        /// <summary>Um minigame escolhido, repetido e ficando mais difícil até acabarem as vidas.</summary>
         Single,
         /// <summary>Play direto na cena de um minigame no editor. Repete para sempre.</summary>
         Test,
@@ -59,6 +59,8 @@ namespace FogHub
 
         public RunMode Mode { get; private set; }
         public int Level { get; private set; } = 1;
+        public int MaxLevel => catalog != null ? Mathf.Max(1, catalog.maxLevel) : 1;
+        public float Difficulty => catalog != null ? catalog.DifficultyForLevel(Level) : 0f;
         public float Speed => catalog != null ? catalog.SpeedForLevel(Level) : 1f;
         public float TimeLimit { get; private set; }
         public float TimeLeft { get; private set; }
@@ -81,7 +83,7 @@ namespace FogHub
             var runner = Create(RunMode.Marathon);
             if (runner == null) return false;
             runner.plannedCount = count;
-            var playlist = BuildPlaylist(pool, count);
+            var playlist = BuildPlaylist(pool, count, runner.catalog.minGamesBetweenRepeats);
             runner.StartCoroutine(runner.Run(round => playlist[round], count, null));
             return true;
         }
@@ -120,16 +122,20 @@ namespace FogHub
             lives = test ? -1 : catalog.lives; // -1 = infinitas
             wins = 0;
             played = 0;
-            int startLevel = test ? catalog.testStartLevel : 1;
-            Level = startLevel;
+            Level = LevelForRound(0);
             MinigameInfo info = null;
 
             for (int round = 0; total < 0 || round < total; round++)
             {
                 info = pick(round);
-                int level = startLevel + round / Mathf.Max(1, catalog.roundsPerLevel);
-                bool speedUp = level > Level;
+
+                // O nível é definido ANTES de carregar a cena: o Start() do minigame já enxerga o valor novo.
+                int level = LevelForRound(round);
+                bool levelUp = !test && level > Level;
                 Level = level;
+                TimeLimit = Mathf.Max(0.5f, info.DurationFor(Difficulty));
+                TimeLeft = TimeLimit;
+                float pace = 1f / Speed; // transições também ficam mais rápidas
                 Time.timeScale = 0f;
 
                 // 1) Transição + carregamento da cena
@@ -140,8 +146,8 @@ namespace FogHub
                 else
                 {
                     string stage = total > 0 ? $"{round + 1} / {total}" : $"Rodada {round + 1}";
-                    hud.ShowTransition(stage, lives, wins, speedUp);
-                    yield return new WaitForSecondsRealtime(catalog.transitionDuration);
+                    hud.ShowTransition(stage, lives, wins, levelUp ? Level : 0);
+                    yield return new WaitForSecondsRealtime(catalog.transitionDuration * pace * (levelUp ? 1.5f : 1f));
                     yield return LoadScene(info.scene.path);
                     current = FindMinigame(SceneManager.GetSceneByPath(info.scene.path));
                     hud.HideTransition();
@@ -154,28 +160,29 @@ namespace FogHub
                     continue;
                 }
 
-                if (test) hud.SetTestLabel($"MODO TESTE  •  Nível {Level}  •  Velocidade x{Speed:0.00}");
+                if (test)
+                    hud.SetTestLabel($"MODO TESTE  •  Nível {Level}/{MaxLevel}  •  Difficulty {Difficulty:0.00}  •  " +
+                                     $"Velocidade x{Speed:0.00}  •  Tempo {TimeLimit:0.0}s");
 
                 // 2) Instrução (jogo congelado)
                 hud.ShowInstruction(info.instruction, info.controls);
-                yield return new WaitForSecondsRealtime(catalog.instructionDuration);
+                yield return new WaitForSecondsRealtime(catalog.instructionDuration * pace);
                 hud.HideInstruction();
 
-                // 3) Jogo valendo
-                TimeLimit = Mathf.Max(0.1f, info.duration);
-                TimeLeft = TimeLimit;
+                // 3) Jogo valendo. O tempo conta em segundos reais; a velocidade acelera só o jogo.
                 roundResult = null;
                 playing = true;
                 Time.timeScale = Speed;
                 hud.SetTimer(1f);
                 hud.SetTimerVisible(true);
-                current.NotifyStart(this);
+                current.NotifyStart();
 
                 while (roundResult == null)
                 {
                     yield return null;
                     if (roundResult != null) break;
-                    TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
+                    // Limita o passo para um engasgo (ex.: carregamento) não roubar tempo do jogador.
+                    TimeLeft = Mathf.Max(0f, TimeLeft - Mathf.Min(Time.unscaledDeltaTime, 0.1f));
                     hud.SetTimer(TimeLeft / TimeLimit);
                     if (TimeLeft <= 0f) EndRound(info.winOnTimeout);
                 }
@@ -188,7 +195,7 @@ namespace FogHub
 
                 hud.SetTimerVisible(false);
                 hud.ShowResult(won);
-                yield return new WaitForSecondsRealtime(catalog.resultDuration);
+                yield return new WaitForSecondsRealtime(catalog.resultDuration * pace);
                 hud.HideResult();
 
                 if (lives == 0) break;
@@ -196,6 +203,9 @@ namespace FogHub
 
             Finish(info);
         }
+
+        int LevelForRound(int round) =>
+            Mode == RunMode.Test ? catalog.TestLevelForRound(round) : catalog.LevelForRound(round);
 
         void EndRound(bool won)
         {
@@ -311,32 +321,53 @@ namespace FogHub
             return null;
         }
 
-        /// <summary>Sorteia sem repetir até passar por todos, e evita o mesmo minigame duas vezes seguidas.</summary>
-        static List<MinigameInfo> BuildPlaylist(List<MinigameInfo> pool, int count)
+        /// <summary>
+        /// Sorteia a sequência da maratona. Regras:
+        ///  1. Um minigame só reaparece depois de <paramref name="minGap"/> outros minigames
+        ///     (se houver minigames suficientes; senão, o maior intervalo possível).
+        ///  2. Entre os permitidos, sorteia entre os que foram menos jogados até agora,
+        ///     para todos aparecerem com a mesma frequência.
+        /// </summary>
+        public static List<MinigameInfo> BuildPlaylist(List<MinigameInfo> pool, int count, int minGap)
         {
-            var playlist = new List<MinigameInfo>(count);
-            var bag = new List<MinigameInfo>();
-            MinigameInfo last = null;
+            int gap = Mathf.Clamp(minGap, 0, pool.Count - 1);
+            if (gap < minGap && count > pool.Count)
+                Debug.LogWarning($"[FoG] Só há {pool.Count} minigame(s) disponível(is): eles vão se repetir depois de " +
+                                 $"{gap} outro(s), e não de {minGap}. Adicione mais minigames!");
 
-            while (playlist.Count < count)
+            var playlist = new List<MinigameInfo>(count);
+            var timesPlayed = new Dictionary<MinigameInfo, int>();
+            foreach (var info in pool) timesPlayed[info] = 0;
+            var candidates = new List<MinigameInfo>();
+
+            for (int round = 0; round < count; round++)
             {
-                if (bag.Count == 0)
+                candidates.Clear();
+                int fewest = int.MaxValue;
+                foreach (var info in pool)
                 {
-                    bag.AddRange(pool);
-                    for (int i = bag.Count - 1; i > 0; i--)
+                    if (PlayedInLast(playlist, info, gap)) continue;
+                    int times = timesPlayed[info];
+                    if (times < fewest)
                     {
-                        int j = UnityEngine.Random.Range(0, i + 1);
-                        (bag[i], bag[j]) = (bag[j], bag[i]);
+                        fewest = times;
+                        candidates.Clear();
                     }
-                    if (bag.Count > 1 && bag[0] == last)
-                        (bag[0], bag[bag.Count - 1]) = (bag[bag.Count - 1], bag[0]);
+                    if (times == fewest) candidates.Add(info);
                 }
 
-                last = bag[0];
-                bag.RemoveAt(0);
-                playlist.Add(last);
+                var chosen = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+                playlist.Add(chosen);
+                timesPlayed[chosen]++;
             }
             return playlist;
+        }
+
+        static bool PlayedInLast(List<MinigameInfo> playlist, MinigameInfo info, int rounds)
+        {
+            for (int i = playlist.Count - 1; i >= 0 && i >= playlist.Count - rounds; i--)
+                if (playlist[i] == info) return true;
+            return false;
         }
 
         /// <summary>

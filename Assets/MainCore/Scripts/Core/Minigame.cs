@@ -13,6 +13,11 @@ namespace FogHub
     ///   3. Chame <see cref="Win"/> ou <see cref="Lose"/> quando o jogador vencer ou perder.
     ///      Se o tempo acabar antes disso, o resultado é definido pela opção
     ///      "Vence quando o tempo acaba" do seu MinigameInfo.
+    ///   4. Deixe o jogo mais difícil conforme <see cref="Difficulty"/> / <see cref="Level"/> sobem.
+    ///
+    /// Dificuldade: durante a partida o nível sobe (1, 2, 3... até o máximo). O hub já deixa
+    /// o jogo mais rápido (Time.timeScale) e diminui o tempo (duração no nível máximo do
+    /// MinigameInfo). O resto é com você: obstáculos mais rápidos, mais inimigos, alvos menores...
     ///
     /// Antes de <see cref="OnMinigameStart"/> o tempo fica congelado (Time.timeScale = 0)
     /// enquanto a instrução aparece na tela. Não altere Time.timeScale nem carregue cenas:
@@ -20,37 +25,53 @@ namespace FogHub
     /// </summary>
     public abstract class Minigame : MonoBehaviour
     {
-        MinigameRunner runner;
+        static MinigameRunner Runner => MinigameRunner.Instance;
 
         /// <summary>True enquanto o jogo está valendo (entre o início e Win/Lose/tempo esgotado).</summary>
-        public bool IsPlaying => runner != null && runner.IsPlaying(this);
+        public bool IsPlaying => Runner != null && Runner.IsPlaying(this);
 
         /// <summary>
-        /// Nível de dificuldade: começa em 1 e sobe durante a maratona.
-        /// Use para deixar o jogo mais difícil (mais inimigos, alvos menores...).
-        /// A velocidade (Time.timeScale) já aumenta sozinha.
+        /// Nível atual: 1 (mais fácil) até <see cref="MaxLevel"/>. Sobe durante a partida.
+        /// Bom para mudanças "em degraus": <c>if (Level >= 3) { /* mais um inimigo */ }</c>.
+        /// Já vale no Start(); no Awake() ainda pode estar desatualizado.
         /// </summary>
-        public int Level => runner != null ? runner.Level : 1;
+        public int Level => Runner != null ? Runner.Level : 1;
+
+        /// <summary>Nível mais alto que a partida alcança.</summary>
+        public int MaxLevel => Runner != null ? Runner.MaxLevel : 1;
+
+        /// <summary>
+        /// Dificuldade de 0 (nível 1) a 1 (nível máximo). Bom para valores contínuos;
+        /// veja <see cref="ByDifficulty"/>.
+        /// </summary>
+        public float Difficulty => Runner != null ? Runner.Difficulty : 0f;
 
         /// <summary>Velocidade atual do jogo (Time.timeScale aplicado pelo hub). 1 = normal.</summary>
-        public float Speed => runner != null ? runner.Speed : 1f;
+        public float Speed => Runner != null ? Runner.Speed : 1f;
 
-        /// <summary>Segundos restantes (tempo do jogo, já acelerado pela velocidade).</summary>
-        public float TimeLeft => runner != null ? runner.TimeLeft : 0f;
+        /// <summary>Segundos restantes (tempo real).</summary>
+        public float TimeLeft => Runner != null ? Runner.TimeLeft : 0f;
 
-        /// <summary>Duração total deste minigame em segundos.</summary>
-        public float TimeLimit => runner != null ? runner.TimeLimit : 0f;
+        /// <summary>Duração desta rodada em segundos (tempo real; diminui com o nível).</summary>
+        public float TimeLimit => Runner != null ? Runner.TimeLimit : 0f;
+
+        /// <summary>
+        /// Valor entre <paramref name="easy"/> (nível 1) e <paramref name="hard"/> (nível máximo),
+        /// de acordo com a dificuldade atual. Ex.: <c>velocidade = ByDifficulty(3f, 8f);</c>
+        /// Para quantidades inteiras: <c>Mathf.RoundToInt(ByDifficulty(2, 6))</c>.
+        /// </summary>
+        public float ByDifficulty(float easy, float hard) => Mathf.Lerp(easy, hard, Difficulty);
 
         /// <summary>O jogador venceu. Ignorado se o jogo já terminou.</summary>
         public void Win()
         {
-            if (runner != null) runner.Report(this, true);
+            if (Runner != null) Runner.Report(this, true);
         }
 
         /// <summary>O jogador perdeu. Ignorado se o jogo já terminou.</summary>
         public void Lose()
         {
-            if (runner != null) runner.Report(this, false);
+            if (Runner != null) Runner.Report(this, false);
         }
 
         /// <summary>Chamado quando o jogo começa de verdade (depois da instrução sumir).</summary>
@@ -62,9 +83,8 @@ namespace FogHub
         /// </summary>
         protected virtual void OnMinigameEnd(bool won) { }
 
-        internal void NotifyStart(MinigameRunner owner)
+        internal void NotifyStart()
         {
-            runner = owner;
             try { OnMinigameStart(); }
             catch (Exception e) { Debug.LogException(e, this); }
         }

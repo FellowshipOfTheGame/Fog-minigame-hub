@@ -21,5 +21,6 @@ MonoBehaviour:
     guid: 036086a38a64d68428f834f657b69fef
     path: Assets/Minigames/ExemploBalao/ExemploBalao.unity
   duration: 5
+  durationAtMaxLevel: 3.5
   winOnTimeout: 0
   availableInHub: 1

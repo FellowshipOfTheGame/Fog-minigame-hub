@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace FogHub
@@ -17,7 +18,10 @@ namespace FogHub
         [SerializeField] TMP_Text stageText;
         [SerializeField] TMP_Text livesText;
         [SerializeField] TMP_Text winsText;
-        [SerializeField] TMP_Text speedUpText;
+        [FormerlySerializedAs("speedUpText")]
+        [SerializeField] TMP_Text levelUpText;
+        [Tooltip("{0} = número do novo nível.")]
+        [SerializeField] string levelUpMessage = "NÍVEL {0}!";
 
         [Header("Instrução")]
         [SerializeField] GameObject instructionRoot;
@@ -54,7 +58,8 @@ namespace FogHub
         }
 
         /// <param name="lives">-1 esconde o contador de vidas (modo teste).</param>
-        public void ShowTransition(string stage, int lives, int wins, bool speedUp)
+        /// <param name="levelUpTo">Novo nível, se acabou de subir; 0 se não subiu.</param>
+        public void ShowTransition(string stage, int lives, int wins, int levelUpTo)
         {
             SetActive(transitionPanel, true);
             if (stageText) stageText.text = stage;
@@ -64,10 +69,15 @@ namespace FogHub
                 livesText.text = "Vidas: " + lives;
             }
             if (winsText) winsText.text = "Vitórias: " + wins;
-            if (speedUpText)
+            if (levelUpText)
             {
-                speedUpText.gameObject.SetActive(speedUp);
-                if (speedUp) Pop(speedUpText.transform);
+                bool levelUp = levelUpTo > 0;
+                levelUpText.gameObject.SetActive(levelUp);
+                if (levelUp)
+                {
+                    levelUpText.text = string.Format(levelUpMessage, levelUpTo);
+                    Pop(levelUpText.transform);
+                }
             }
         }
 

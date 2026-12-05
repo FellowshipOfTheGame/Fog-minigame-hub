@@ -21,5 +21,6 @@ MonoBehaviour:
     guid: 657802b3eeed9b14498562d8d1486ea5
     path: Assets/Minigames/ExemploDesvie/ExemploDesvie.unity
   duration: 5
+  durationAtMaxLevel: 5
   winOnTimeout: 1
   availableInHub: 1

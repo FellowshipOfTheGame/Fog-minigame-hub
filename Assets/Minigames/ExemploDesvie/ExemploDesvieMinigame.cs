@@ -8,6 +8,12 @@ namespace FogHub.Minigames.ExemploDesvie
     /// <summary>
     /// EXEMPLO de minigame de SOBREVIVÊNCIA: desvie dos meteoros até o tempo acabar.
     /// No ExemploDesvie.asset, "Win On Timeout" está marcado: sobreviveu até o fim, venceu.
+    /// (Por isso a duração no nível máximo é igual à do nível 1: menos tempo deixaria mais fácil.)
+    ///
+    /// Como fica mais difícil:
+    ///  - contínuo (ByDifficulty): meteoros mais frequentes e mais rápidos;
+    ///  - em degraus (Level): a partir do nível 3 os meteoros ficam maiores;
+    ///  - automático (hub): jogo acelerado.
     /// </summary>
     public class ExemploDesvieMinigame : Minigame
     {
@@ -15,12 +21,22 @@ namespace FogHub.Minigames.ExemploDesvie
         [Tooltip("Objeto desativado na cena, usado como molde para criar os meteoros.")]
         [SerializeField] SpriteRenderer moldeMeteoro;
         [SerializeField] float velocidadeJogador = 9f;
-        [SerializeField] float velocidadeMeteoro = 7f;
-        [SerializeField] float intervaloEntreMeteoros = 0.45f;
+
+        [Header("Dificuldade: valor no nível 1 → valor no nível máximo")]
+        [SerializeField] float intervaloFacil = 0.5f;
+        [SerializeField] float intervaloDificil = 0.2f;
+        [SerializeField] float velocidadeMeteoroFacil = 6f;
+        [SerializeField] float velocidadeMeteoroDificil = 9f;
+
+        [Header("A partir do nível 3")]
+        [SerializeField] int nivelDosMeteorosGrandes = 3;
+        [SerializeField] float escalaMeteoroGrande = 1.4f;
 
         readonly List<SpriteRenderer> meteoros = new List<SpriteRenderer>();
         Camera cam;
         float proximoMeteoro;
+        float intervalo;
+        float velocidadeMeteoro;
 
         void Awake()
         {
@@ -29,6 +45,10 @@ namespace FogHub.Minigames.ExemploDesvie
 
         protected override void OnMinigameStart()
         {
+            intervalo = ByDifficulty(intervaloFacil, intervaloDificil);
+            velocidadeMeteoro = ByDifficulty(velocidadeMeteoroFacil, velocidadeMeteoroDificil);
+            if (Level >= nivelDosMeteorosGrandes)
+                moldeMeteoro.transform.localScale *= escalaMeteoroGrande;
             proximoMeteoro = 0f;
         }
 
@@ -61,9 +81,7 @@ namespace FogHub.Minigames.ExemploDesvie
         {
             proximoMeteoro -= Time.deltaTime;
             if (proximoMeteoro > 0f) return;
-
-            // Dificuldade: mais meteoros a cada nível.
-            proximoMeteoro = Mathf.Max(0.12f, intervaloEntreMeteoros - (Level - 1) * 0.08f);
+            proximoMeteoro = intervalo;
 
             float largura = cam.orthographicSize * cam.aspect;
             var meteoro = Instantiate(moldeMeteoro, moldeMeteoro.transform.parent);
@@ -89,7 +107,7 @@ namespace FogHub.Minigames.ExemploDesvie
                     return;
                 }
 
-                if (centro.y < -cam.orthographicSize - 1f)
+                if (centro.y < -cam.orthographicSize - 2f)
                 {
                     Destroy(meteoro.gameObject);
                     meteoros.RemoveAt(i);

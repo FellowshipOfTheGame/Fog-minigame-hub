@@ -28,6 +28,7 @@ namespace FogHub.EditorTools
         string instruction = "";
         string controls = "";
         float duration = 5f;
+        float durationAtMaxLevel = 3.5f;
         bool winOnTimeout;
 
         [MenuItem("FoG/Criar novo minigame...", priority = 0)]
@@ -58,9 +59,13 @@ namespace FogHub.EditorTools
                 "Ordem curta que aparece antes do jogo, estilo WarioWare: Pule!, Desvie!, Acerte!"), instruction);
             controls = EditorGUILayout.TextField(new GUIContent("Controles (opcional)",
                 "Dica embaixo da instrução. Ex.: Mouse, ← → ou A D, Espaço."), controls);
-            duration = EditorGUILayout.Slider(new GUIContent("Duração (s)", "Tempo do minigame no nível 1."), duration, 2f, 15f);
             winOnTimeout = EditorGUILayout.Toggle(new GUIContent("Vence quando o tempo acaba",
                 "Marque para jogos de sobrevivência (ex.: Desvie!). Desmarcado: tempo acabar = derrota."), winOnTimeout);
+            duration = EditorGUILayout.Slider(new GUIContent("Duração no nível 1 (s)",
+                "Segundos que o jogador tem no nível mais fácil."), duration, 1.5f, 15f);
+            durationAtMaxLevel = EditorGUILayout.Slider(new GUIContent("Duração no nível máx. (s)",
+                "Segundos no nível mais difícil. Menos tempo = mais difícil. " +
+                "Em jogos de sobrevivência, deixe igual à duração do nível 1."), durationAtMaxLevel, 1.5f, 15f);
 
             EditorGUILayout.Space();
             string error = Validate();
@@ -118,6 +123,7 @@ namespace FogHub.EditorTools
             info.instruction = instruction.Trim();
             info.controls = controls.Trim();
             info.duration = duration;
+            info.durationAtMaxLevel = durationAtMaxLevel;
             info.winOnTimeout = winOnTimeout;
             info.scene = new SceneReference { path = scenePath, guid = AssetDatabase.AssetPathToGUID(scenePath) };
             string infoPath = $"{folder}/{id}.asset";
