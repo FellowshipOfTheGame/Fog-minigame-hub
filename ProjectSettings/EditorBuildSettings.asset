@@ -6,8 +6,16 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/MainCore/Scenes/MainMenu.unity
+    guid: 54ef9023d10fd834a9e1af0dae7d7724
+  - enabled: 1
     path: Assets/MainCore/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Minigames/ExemploBalao/ExemploBalao.unity
+    guid: 036086a38a64d68428f834f657b69fef
+  - enabled: 1
+    path: Assets/Minigames/ExemploDesvie/ExemploDesvie.unity
+    guid: 657802b3eeed9b14498562d8d1486ea5
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  m_UseUCBPForAssetBundles: 0

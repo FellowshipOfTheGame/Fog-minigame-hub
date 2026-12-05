@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bef906dd29db8841b7814144132f816, type: 3}
+  m_Name: ExemploDesvie
+  m_EditorClassIdentifier: Assembly-CSharp::FogHub.MinigameInfo
+  displayName: Chuva de Meteoros
+  author: FoG (exemplo)
+  instruction: Desvie!
+  controls: "\u2190 \u2192 ou A D"
+  thumbnail: {fileID: 0}
+  scene:
+    guid: 657802b3eeed9b14498562d8d1486ea5
+    path: Assets/Minigames/ExemploDesvie/ExemploDesvie.unity
+  duration: 5
+  winOnTimeout: 1
+  availableInHub: 1

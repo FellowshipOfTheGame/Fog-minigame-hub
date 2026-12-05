@@ -1,0 +1,41 @@
+using FogHub;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace FogHub.Minigames.#ID#
+{
+    /// <summary>
+    /// #NAME# — por #AUTHOR#
+    ///
+    /// Como funciona:
+    ///  - Chame Win() quando o jogador vencer e Lose() quando ele perder.
+    ///  - Se o tempo acabar antes, vale a opção "Win On Timeout" do arquivo #ID#.asset.
+    ///  - IsPlaying diz se o jogo está valendo. Level (1, 2, 3...) sobe na maratona: use para dificultar.
+    ///  - A velocidade (Time.timeScale) já aumenta sozinha. Use Time.deltaTime nos movimentos.
+    ///  - Dê Play nesta cena para testar: o minigame se repete e vai acelerando.
+    /// </summary>
+    public class #ID#Minigame : Minigame
+    {
+        // Chamado quando o jogo começa (logo depois da instrução sumir da tela).
+        protected override void OnMinigameStart()
+        {
+        }
+
+        void Update()
+        {
+            if (!IsPlaying) return;
+
+            // EXEMPLO: apague isto e escreva o seu jogo :)
+            // Aperte espaço para vencer.
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+                Win();
+        }
+
+        // Chamado quando o jogo termina (vitória, derrota ou fim do tempo).
+        // O jogo ainda roda ~1 segundo depois disso, dá para mostrar uma animação.
+        protected override void OnMinigameEnd(bool won)
+        {
+        }
+    }
+}
