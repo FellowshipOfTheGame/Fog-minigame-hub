@@ -15,6 +15,7 @@ MonoBehaviour:
   minigames:
   - {fileID: 11400000, guid: dc59e1c06c23e9f45a32345cf23f8420, type: 2}
   - {fileID: 11400000, guid: a268300115d023c4497c81ffa8b93b0f, type: 2}
+  - {fileID: 11400000, guid: 463d3c4d56811f52495cfc6585fb0161, type: 2}
   lives: 4
   defaultMarathonLength: 10
   minGamesBetweenRepeats: 3
