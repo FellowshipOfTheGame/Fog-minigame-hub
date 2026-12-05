@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using FogHub;
 using Minigames.Silhuetas;
+using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -128,9 +130,11 @@ namespace FogHub.Minigames.Silhuetas
 
         [Header("Parte2")] public GameObject buttonPrefab;
         [SerializeField] private Transform parent;
+        [SerializeField] private GameObject textObject;
         
         public void LigarTelaDeSilhueta()
         {
+            textObject.SetActive(true);
             parent.gameObject.SetActive(true);
             foreach (var silhueta in _silhuetasUsadas)
             {
