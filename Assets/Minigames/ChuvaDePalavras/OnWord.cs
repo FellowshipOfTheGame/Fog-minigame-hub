@@ -39,9 +39,13 @@ public class OnWord : MonoBehaviour
 
     public void OnClick()
     {
-        if (_isRelated)
+        if (!_isRelated)
         {
             _minigame.Lose();
+        }
+        else
+        {
+            Destroy(gameObject);
         }
     }
 }

@@ -197,7 +197,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -511,14 +511,84 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ca26681f01ae0e40ac9b2f4ac0c962d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FogHub.Minigames.ChuvaDePalavras.ChuvaDePalavrasMinigame
-  velocidadeQuedaFacil: 3
-  velocidadeQuedaDificil: 10
-  spawnRateFacil: 3
-  spawnRateDificil: 1
-  wordPrefab: {fileID: 0}
-  canvasObject: {fileID: 0}
-  palavrasRelacionadas: []
-  palavrasNaoRelacionadas: []
+  velocidadeQuedaFacil: 250
+  velocidadeQuedaDificil: 800
+  spawnRateFacil: 1
+  spawnRateDificil: 0.2
+  wordPrefab: {fileID: 6955273715165118468, guid: 145290c63db64814b98c54e75a6fb195, type: 3}
+  canvasObject: {fileID: 71573708}
+  palavrasRelacionadas:
+  - "Drag\xE3o-Gato-Morcego"
+  - Jogo
+  - Videogame
+  - Unity
+  - C#
+  - Godot
+  - Game Engine
+  - "Podr\xE3o"
+  - "Maur\xEDcio"
+  - GameJam
+  - GameNight
+  - Pera
+  - "Ma\xE7\xE3"
+  - FoGueira
+  - Fogween
+  - WeebWatch
+  - UGL
+  - Foguinho
+  - USP
+  - Caneca
+  - "M\xFAsica"
+  - "Programa\xE7\xE3o"
+  - Arte
+  - "Coordena\xE7\xE3o"
+  palavrasNaoRelacionadas:
+  - Gamso
+  - Gamux
+  - Maritacas
+  - Ganesh
+  - Data
+  - Gema
+  - Rua
+  - "Pr\xE9dio"
+  - Biblioteca
+  - Livro
+  - "P\xE3o"
+  - Monitor
+  - Laranja
+  - Caramelo
+  - Jaca
+  - Moletom
+  - Festa
+  - Academia
+  - Halter
+  - Barra
+  - Chocolate
+  - "Drag\xE3o"
+  - Gato
+  - Morcego
+  - Tucano
+  - "Le\xE3o"
+  - Fogueira
+  - Halloween
+  - Morango
+  - Melancia
+  - "\xD4nibus"
+  - Carro
+  - "Macarr\xE3o"
+  - Apartamento
+  - Luz
+  - Fogo
+  - "\xC1gua"
+  - Terra
+  - Ar
+  - Vidro
+  - Vida
+  - Garrafa
+  - Cinema
+  - "Hist\xF3ria"
+  - Geografia
+  - Filosofia
   limiteEsquerda: {fileID: 942726273}
   limiteDireita: {fileID: 1923408306}
   limiteInferior: {fileID: 2135905233}
@@ -555,7 +625,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -32, y: 638}
+  m_AnchoredPosition: {x: -32, y: 566}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &901015379

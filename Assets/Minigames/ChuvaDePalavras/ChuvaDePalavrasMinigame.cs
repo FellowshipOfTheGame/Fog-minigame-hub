@@ -38,6 +38,7 @@ namespace Minigames.ChuvaDePalavras
         [SerializeField] GameObject limiteDireita;
         [SerializeField] GameObject limiteInferior;
         [SerializeField] GameObject limiteSuperior;
+        [SerializeField] private GameObject cover;
 
 
         // Chamado quando o jogo começa (logo depois da instrução sumir da tela).
@@ -45,6 +46,7 @@ namespace Minigames.ChuvaDePalavras
         {
             _velocidade = ByDifficulty(velocidadeQuedaFacil, velocidadeQuedaDificil);
             _spawnRate = ByDifficulty(spawnRateFacil, spawnRateDificil);
+            StartCoroutine(SpawnarPalavras());
         }
         
         void Update()
@@ -86,6 +88,7 @@ namespace Minigames.ChuvaDePalavras
         // O jogo ainda roda ~1 segundo depois disso, dá para mostrar uma animação.
         protected override void OnMinigameEnd(bool won)
         {
+            cover?.SetActive(true);
         }
     }
 }
