@@ -20,7 +20,7 @@ MonoBehaviour:
   scene:
     guid: c57b28d829c0b944e8a5d09a2f3e3734
     path: Assets/Minigames/PodraoTron3000/PodraoTron3000.unity
-  duration: 6
-  durationAtMaxLevel: 3
+  duration: 8
+  durationAtMaxLevel: 6
   winOnTimeout: 0
   availableInHub: 1
