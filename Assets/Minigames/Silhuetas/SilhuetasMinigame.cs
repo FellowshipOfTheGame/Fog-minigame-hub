@@ -1,8 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using FogHub;
+using Minigames.Silhuetas;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace FogHub.Minigames.Silhuetas
 {
@@ -49,6 +51,7 @@ namespace FogHub.Minigames.Silhuetas
         // Chamado quando o jogo começa (logo depois da instrução sumir da tela).
         protected override void OnMinigameStart()
         {
+            Debug.Log("1");
             _flashDuracao = ByDifficulty(flashFacil, flashDificil);
             _numeroSilhuetas = (int)ByDifficulty(numeroSilhuetasFacil, numeroSilhuetasDificil);
 
@@ -123,9 +126,33 @@ namespace FogHub.Minigames.Silhuetas
             LigarTelaDeSilhueta();
         }
 
+        [Header("Parte2")] public GameObject buttonPrefab;
+        [SerializeField] private Transform parent;
+        
         public void LigarTelaDeSilhueta()
         {
-            
+            parent.gameObject.SetActive(true);
+            foreach (var silhueta in _silhuetasUsadas)
+            {
+                GameObject go = Instantiate(buttonPrefab, parent);
+                go.GetComponent<OnSilhuetteButton>().Initialize(
+                    silhueta.GetComponent<Image>().sprite,
+                    silhueta == _silhuetaCorreta,
+                    this
+                        );
+            }
+        }
+
+        public void SilhuetteGuessResponse(bool isCorrect)
+        {
+            if (isCorrect)
+            {
+                Win();
+            }
+            else
+            {
+                Lose();
+            }
         }
 
         void Update()

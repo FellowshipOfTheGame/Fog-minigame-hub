@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FogHub.MinigameInfo
   displayName: Silhuetas
   author: Salmaze, Mauricio
-  instruction: Clique na porta com a sihlueta
+  instruction: Clique na porta com a silhueta
   controls: Click
   thumbnail: {fileID: 0}
   scene:
     guid: cc4c0427606aa5143aa6edbbfcf78c6a
     path: Assets/Minigames/Silhuetas/Silhuetas.unity
-  duration: 7
-  durationAtMaxLevel: 7
+  duration: 5
+  durationAtMaxLevel: 3
   winOnTimeout: 0
   availableInHub: 1
