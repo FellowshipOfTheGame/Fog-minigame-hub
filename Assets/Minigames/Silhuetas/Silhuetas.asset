@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Silhuetas
   author: Salmaze, Mauricio
   instruction: Clique na porta com a silhueta
-  controls: Click
+  controls: 
   thumbnail: {fileID: 0}
   scene:
     guid: cc4c0427606aa5143aa6edbbfcf78c6a

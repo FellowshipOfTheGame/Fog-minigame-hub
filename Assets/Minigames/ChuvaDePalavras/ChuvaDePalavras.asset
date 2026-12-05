@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Chuva de Palavras
   author: Salmaze, Mauricio
   instruction: Clique nas palavras relacionadas com o FoG
-  controls: Click
+  controls: 
   thumbnail: {fileID: 0}
   scene:
     guid: 97725ae8b50fd304894fe19148b5fd17
